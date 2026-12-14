@@ -304,7 +304,7 @@
                     { id: "s1_act_wrong", code: '    diam_saja()', type: "action", indent: 1, isCondition: false }
                 ],
                 solution: ["s1_if", "s1_act_win"],
-                successConcept: "Dalam Python, pernyataan <b>if</b> menjalankan kode di dalamnya hanya jika kondisinya bernilai <b>True</b> (<code>5 &lt; 10</code> adalah True). Perhatikan spasi menjorok ke dalam (<i>indentasi</i>) setelah tanda titik dua (<b>:</b>)!",
+                successConcept: "Perintah <b>if</b> hanya berjalan kalau kondisinya benar (<code>5 &lt; 10</code> bernilai <b>True</b>). Jangan lupa, baris di bawah tanda titik dua (<b>:</b>) harus menjorok ke dalam (<i>indentasi</i>).",
                 speechWin: ["Swiper, jangan mencuri!", "Oh man! Swiper pun pergi!"],
                 validateCustom: (userIds) => {
                     if (userIds.length === 0) return "Workspace masih kosong! Tarik atau klik blok dari Ransel Blok Kode di sebelah kiri.";
@@ -330,7 +330,7 @@
                     { id: "s2_act_bridge", code: "    lewati_jembatan()", type: "action", indent: 1, isCondition: false }
                 ],
                 solution: ["s2_if", "s2_act_boat", "s2_else", "s2_act_bridge"],
-                successConcept: "Struktur <b>if - else</b> memberikan dua jalur alternatif: blok <b>if</b> dijalankan jika kondisi benar (True), sedangkan blok <b>else</b> otomatis dijalankan jika kondisi salah (False).",
+                successConcept: "Struktur <b>if - else</b> punya dua pilihan: bagian <b>if</b> berjalan jika kondisinya benar (<b>True</b>), sedangkan bagian <b>else</b> otomatis berjalan jika kondisinya salah (<b>False</b>).",
                 speechWin: ["Jembatan rusak! Kita naik perahu!", "Aman menyeberangi sungai!"],
                 validateCustom: (userIds) => {
                     if (userIds.length === 0) return "Susun blok <code>if</code> dan <code>else</code> di Workspace untuk membantu Dora menyeberang!";
@@ -361,7 +361,7 @@
                     { id: "s3_act_back", code: "    cari_kristal_lagi()", type: "action", indent: 1, isCondition: false }
                 ],
                 solution: ["s3_if", "s3_act_left", "s3_elif", "s3_act_mid", "s3_else", "s3_act_back"],
-                successConcept: "Dalam Python, <b>elif</b> (<i>else if</i>) dipakai untuk memeriksa kondisi tambahan jika kondisi <b>if</b> sebelumnya bernilai False. Tanda <b>==</b> digunakan untuk membandingkan kesamaan nilai.",
+                successConcept: "Perintah <b>elif</b> (<i>else if</i>) dipakai untuk mengecek pilihan lain jika kondisi <b>if</b> sebelumnya salah. Tanda <b>==</b> digunakan untuk mengecek apakah nilainya sama.",
                 speechWin: ["Kristal ungu cocok!", "Pintu Tengah terbuka!"],
                 validateCustom: (userIds) => {
                     if (userIds.length === 0) return "Workspace kosong! Susun blok <code>if</code>, <code>elif</code>, dan <code>else</code>.";
@@ -392,7 +392,7 @@
                     { id: "s4_act_eat", code: "    istirahat_sejenak()", type: "action", indent: 1, isCondition: false }
                 ],
                 solution: ["s4_if", "s4_act_run", "s4_elif", "s4_act_walk", "s4_else", "s4_act_eat"],
-                successConcept: "Operator perbandingan <b>&gt;=</b> berarti <i>lebih besar dari atau sama dengan</i>. Karena <code>energi = 85</code> memenuhi <code>energi &gt;= 80</code>, Dora langsung berlari kencang mendaki bukit!",
+                successConcept: "Tanda <b>&gt;=</b> artinya <i>lebih besar atau sama dengan</i>. Karena <code>energi = 85</code> memenuhi syarat <code>energi &gt;= 80</code>, Dora bisa langsung mendaki bukit!",
                 speechWin: ["Energi 85 penuh semangat!", "Ayo berlari ke puncak!"],
                 validateCustom: (userIds) => {
                     if (userIds.length === 0) return "Susun kode pengecekan energi Dora di Workspace!";
@@ -423,8 +423,8 @@
                     { id: "s5_act_search", code: "        cari_peta_di_ransel()", type: "action", indent: 2, isCondition: false }
                 ],
                 solution: ["s5_if_outer", "s5_if_inner", "s5_act_win", "s5_else_inner", "s5_act_search"],
-                successConcept: "<b>Nested if</b> (percabangan bersarang) adalah pernyataan <b>if</b> yang berada di dalam blok <b>if</b> lainnya. Setiap tingkat sarang menambah level <i>indentasi</i> pada Python!",
-                speechWin: ["Gerbang ada & Peta lengkap!", "¡Lo Hicimos! Kita Menang!"],
+                successConcept: "<b>Nested if</b> adalah perintah <b>if</b> di dalam <b>if</b> lainnya. Setiap masuk ke dalam satu blok baru, baris kodenya juga ikut menjorok lebih dalam.",
+                speechWin: ["Gerbang terbuka & Peta lengkap!", "Hore! Kita Menang!"],
                 validateCustom: (userIds) => {
                     if (userIds.length === 0) return "Susun blok <b>Nested if</b> untuk membuka Gerbang Pelangi!";
                     if (userIds[0] !== "s5_if_outer") return "Kondisi terluar (indentasi 0) harus <b>if di_depan_gerbang:</b> terlebih dahulu.";
@@ -442,6 +442,7 @@
         // 4. STATE GAME & INISIALISASI
         // =========================================================================
         let currentStageIndex = 0;
+        let highestUnlockedStage = 0;
         let completedStages = new Set();
         let workspaceBlocks = [];
         let isRunning = false;
@@ -463,22 +464,28 @@
             STAGES.forEach((st, idx) => {
                 const isDone = completedStages.has(idx);
                 const isCurrent = idx === currentStageIndex;
+                const isUnlocked = idx <= highestUnlockedStage;
                 const btn = document.createElement('button');
+                btn.disabled = !isUnlocked;
                 btn.onclick = () => {
-                    if (!isRunning) {
+                    if (!isRunning && isUnlocked) {
                         playSound('pop');
                         loadStage(idx);
                     }
                 };
                 btn.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center border-2 ${
-                    isCurrent
+                    !isUnlocked
+                        ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+                        : isCurrent
                         ? 'bg-purple-600 text-white border-purple-900 scale-110 shadow-md'
                         : isDone
-                        ? 'bg-emerald-500 text-white border-emerald-700'
+                        ? 'bg-emerald-500 text-white border-emerald-700 hover:brightness-105'
                         : 'bg-white text-purple-800 border-purple-300 hover:bg-purple-50'
                 }`;
-                btn.textContent = isDone ? '✓' : st.id;
-                btn.title = `Stage ${st.id}: ${st.concept}`;
+                btn.textContent = !isUnlocked ? '🔒' : isDone ? '✓' : st.id;
+                btn.title = !isUnlocked
+                    ? `Stage ${st.id} Terkunci — selesaikan Stage ${idx} terlebih dahulu`
+                    : `Stage ${st.id}: ${st.concept}`;
                 nav.appendChild(btn);
             });
 
@@ -486,6 +493,18 @@
         }
 
         function loadStage(index) {
+            if (index < 0 || index >= STAGES.length) return;
+            if (index > highestUnlockedStage) {
+                playSound('error');
+                setFeedback(
+                    '🔒',
+                    'Stage Masih Terkunci!',
+                    'Pesan dari Si Peta',
+                    `Selesaikan <b>Stage ${highestUnlockedStage + 1}</b> terlebih dahulu sebelum melompat ke Stage ${index + 1}!`,
+                    'error'
+                );
+                return;
+            }
             currentStageIndex = index;
             workspaceBlocks = [];
             isRunning = false;
@@ -964,11 +983,15 @@
                 // BERHASIL!
                 playSound('win');
                 completedStages.add(currentStageIndex);
+                highestUnlockedStage = Math.max(
+                    highestUnlockedStage,
+                    Math.min(STAGES.length - 1, currentStageIndex + 1)
+                );
                 renderStageNav();
                 triggerSuccessAnimation(stage);
 
                 const feedbackHtml = `
-                    <p class="font-bold text-emerald-800 mb-1.5">🎉 ¡Lo Hicimos! Susunan kode Python-mu tepat sekali!</p>
+                    <p class="font-bold text-emerald-800 mb-1.5">🎉 Hebat! Susunan kode Python kamu sudah tepat!</p>
                     <p class="text-slate-700">${stage.successConcept}</p>
                 `;
                 setFeedback('🌟', 'Berhasil! Misi Selesai!', '+100 Bintang Petualangan', feedbackHtml, 'success');
@@ -1114,10 +1137,151 @@
         function restartWholeGame() {
             playSound('pop');
             completedStages.clear();
+            highestUnlockedStage = 0;
             const modal = document.getElementById('victory-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             loadStage(0);
+        }
+
+        // =========================================================================
+        // 8. PETA PETUALANGAN INTERAKTIF (ANTI-SKIP LEVEL)
+        // =========================================================================
+        const MAP_LOCATIONS = [
+            { name: 'Hutan Awal', icon: '🌳' },
+            { name: 'Sungai & Perahu', icon: '⛵' },
+            { name: 'Gua Bintang', icon: '🕳️' },
+            { name: 'Bukit Terjal', icon: '⛰️' },
+            { name: 'Gerbang Pelangi', icon: '🌈' }
+        ];
+
+        function openMapModal() {
+            if (isRunning) return;
+            playSound('pop');
+            renderAdventureMap();
+            const modal = document.getElementById('map-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeMapModal() {
+            const modal = document.getElementById('map-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderAdventureMap() {
+            const container = document.getElementById('adventure-map-container');
+            const progressText = document.getElementById('map-progress-text');
+            if (!container) return;
+
+            if (progressText) {
+                progressText.textContent = `Terbuka: ${highestUnlockedStage + 1} / ${STAGES.length}`;
+            }
+
+            // Segmen jalur lengkung ala Peta Dora di antara 5 pos
+            const pathSegments = [
+                { d: 'M64 132 Q125 65 186 112', unlocked: highestUnlockedStage >= 1 },
+                { d: 'M186 112 Q250 155 312 86', unlocked: highestUnlockedStage >= 2 },
+                { d: 'M312 86 Q375 35 438 112', unlocked: highestUnlockedStage >= 3 },
+                { d: 'M438 112 Q500 155 560 72', unlocked: highestUnlockedStage >= 4 }
+            ];
+
+            const svgPaths = pathSegments.map(seg => `
+                <path d="${seg.d}"
+                      fill="none"
+                      stroke="${seg.unlocked ? '#EF4444' : '#94A3B8'}"
+                      stroke-width="6"
+                      stroke-dasharray="${seg.unlocked ? '10,6' : '7,7'}"
+                      stroke-linecap="round" />
+            `).join('');
+
+            const nodesHtml = STAGES.map((st, idx) => {
+                const isDone = completedStages.has(idx);
+                const isCurrent = idx === currentStageIndex;
+                const isUnlocked = idx <= highestUnlockedStage;
+                const loc = MAP_LOCATIONS[idx] || { name: `Stage ${st.id}`, icon: '📍' };
+
+                let nodeClasses = 'bg-white/85 border-slate-400 text-slate-500 cursor-not-allowed opacity-80';
+                let statusBadge = '<span class="text-[11px] font-bold text-slate-500">🔒 Terkunci</span>';
+                let badgeCircle = '🔒';
+
+                if (isDone) {
+                    nodeClasses = 'bg-emerald-50/95 border-emerald-600 text-emerald-950 hover:bg-emerald-100 cursor-pointer shadow-md hover:-translate-y-0.5';
+                    statusBadge = '<span class="text-[11px] font-bold text-emerald-700">✓ Selesai</span>';
+                    badgeCircle = '✓';
+                } else if (isUnlocked) {
+                    nodeClasses = 'bg-amber-50 border-orange-500 text-amber-950 hover:bg-orange-100 cursor-pointer shadow-lg map-node-active';
+                    statusBadge = isCurrent
+                        ? '<span class="text-[11px] font-bold text-red-600">📍 Posisi Dora</span>'
+                        : '<span class="text-[11px] font-bold text-orange-700">▶ Buka Misi</span>';
+                    badgeCircle = loc.icon;
+                }
+
+                // Posisi zig-zag seperti jalur peta kartun Dora
+                const offsetClass = idx % 2 === 1 ? 'sm:mt-12' : 'sm:mt-2';
+
+                return `
+                    <button type="button"
+                        ${isUnlocked ? '' : 'disabled'}
+                        onclick="selectStageFromMap(${idx})"
+                        title="${isUnlocked ? `Buka Stage ${st.id}: ${loc.name}` : `Terkunci — selesaikan Stage ${idx} dulu!`}"
+                        class="relative z-10 flex flex-col items-center text-center p-2.5 rounded-2xl border-2 backdrop-blur-[1px] transition ${nodeClasses} ${offsetClass}">
+                        <div class="w-11 h-11 rounded-full flex items-center justify-center text-lg font-bold mb-1 border-2 shadow-sm ${
+                            isDone
+                                ? 'bg-emerald-500 text-white border-emerald-800'
+                                : isUnlocked
+                                ? 'bg-orange-500 text-white border-orange-800'
+                                : 'bg-slate-300 text-slate-600 border-slate-500'
+                        }">
+                            ${badgeCircle}
+                        </div>
+                        <span class="text-xs font-bold leading-tight">Pos ${st.id}</span>
+                        <span class="text-[11px] font-bold leading-tight mt-0.5">${loc.name}</span>
+                        <span class="text-[10px] bg-amber-100/90 text-amber-900 px-1.5 py-0.5 rounded-md mt-1 border border-amber-300">${st.concept.replace('Konsep: ', '')}</span>
+                        <div class="mt-1">${statusBadge}</div>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <!-- Latar Lanskap Kartun Peta Dora (Bukit, Sungai, Hutan, Gunung, Pelangi) -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 624 220" preserveAspectRatio="none">
+                    <!-- Langit & Padang Rumput Hangat -->
+                    <rect width="624" height="220" fill="#BEF264"/>
+                    <path d="M0 55 Q155 18 310 52 T624 40 L624 0 L0 0 Z" fill="#BAE6FD"/>
+                    <!-- Bukit Hijau -->
+                    <path d="M0 140 Q140 80 280 135 T624 125 L624 220 L0 220 Z" fill="#86EFAC"/>
+                    <!-- Sungai Biru Berkelok di Sekitar Pos 2 -->
+                    <path d="M165 48 Q210 110 175 220 L225 220 Q255 110 208 48 Z" fill="#38BDF8" opacity="0.85"/>
+                    <!-- Gunung/Bukit di Sekitar Pos 4 -->
+                    <polygon points="395,120 438,50 482,120" fill="#A8A29E"/>
+                    <polygon points="424,73 438,50 452,73 443,69 438,75 433,69" fill="#F8FAFC"/>
+                    <!-- Pelangi di Sekitar Pos 5 -->
+                    <path d="M518 66 A42 42 0 0 1 602 66" fill="none" stroke="#EF4444" stroke-width="5" opacity="0.75"/>
+                    <path d="M524 66 A36 36 0 0 1 596 66" fill="none" stroke="#FACC15" stroke-width="5" opacity="0.75"/>
+                    <path d="M530 66 A30 30 0 0 1 590 66" fill="none" stroke="#38BDF8" stroke-width="5" opacity="0.75"/>
+                    <!-- Jalur Merah Putus-putus Khas Peta Dora -->
+                    <g class="hidden sm:inline">${svgPaths}</g>
+                </svg>
+                <div class="relative grid grid-cols-2 sm:grid-cols-5 gap-3 items-start p-3 sm:p-4 min-h-[210px]">
+                    ${nodesHtml}
+                </div>
+            `;
+        }
+
+        function selectStageFromMap(idx) {
+            if (idx > highestUnlockedStage) {
+                playSound('error');
+                return;
+            }
+            playSound('pop');
+            closeMapModal();
+            loadStage(idx);
         }
 
         function sleep(ms) {
